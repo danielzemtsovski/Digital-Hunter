@@ -5,7 +5,7 @@ from logger import log_event
 
 
 kafka_uri = os.getenv("KAFKA_URI", "localhost:9092") 
-kafka_topic= os.getenv("KAFKA_TOPICS", ['Intel', 'Attack', 'Damage'])
+kafka_topic= os.getenv()
 
 class KafkaConsumer:
     def __init__(self):

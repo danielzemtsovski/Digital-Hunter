@@ -1,0 +1,86 @@
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.8.3
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_KRAFT_MODE: 'true'
+      CLUSTER_ID: '1L6g7nGhU-eAKfL--X25wo'
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+    volumes:
+      - kafka_kraft:/var/lib/kafka/data
+
+  elasticsearch:
+    image: elasticsearch:7.17.9
+    container_name: elasticsearch
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: intel_db
+      MYSQL_ROOT_PASSWORD: my_password
+    ports:
+      - "3306:3306"
+
+
+  intel:
+    build: ./intel
+    environment:
+      KAFKA_URI: "localhost:9092"
+      DB_HOST: "mysql"
+      DB_USER: "root"
+      DB_PORT: 3306
+      DB_PASSWORD: "root123"
+      DB_INTEL_NAME: "Intel"
+    depends_on:
+      - db
+      - kafka
+      - elasticsearch
+
+  Attack:
+    build: ./Attack
+    environment:
+      environment:
+      KAFKA_URI: "localhost:9092"
+      DB_HOST: "mysql"
+      DB_USER: "root"
+      DB_PORT: 3306
+      DB_PASSWORD: "root123"
+      DB_INTEL_NAME: "Intel"
+    depends_on:
+      - db
+      - kafka
+      - elasticsearch
+
+  Damage:
+    build: ./Damage
+    environment:
+      KAFKA_URI: "localhost:9092"
+      DB_HOST: "mysql"
+      DB_USER: "root"
+      DB_PORT: 3306
+      DB_PASSWORD: "root123"
+      DB_INTEL_NAME: "Intel"
+    depends_on:
+      - db
+      - kafka
+      - elasticsearch
+
+
+volumes:
+  kafka_kraft:
+
+
